@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  # This is a proxy service that DockFlare will detect
+  # It points to your locally running Next.js app
+  nextjs-blog-proxy:
+    image: nginx:alpine
+    container_name: nextjs-blog-proxy
+    restart: unless-stopped
+    networks:
+      - cloudflare-net
+    volumes:
+      - ./nginx-proxy.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      - "dockflare.enable=true"
+      - "dockflare.hostname=blog.keohanoi.com"  # Change this to your desired subdomain
+      - "dockflare.service=http://nextjs-blog-proxy:80" # Service name and port
+      - "dockflare.access.group=public-default-bypass"  # Public access
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  cloudflare-net:
+    name: cloudflare-net
+    external: true
